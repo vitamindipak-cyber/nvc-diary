@@ -1,0 +1,6 @@
+{
+  "name": "NVC Diary",
+  "description": "राष्ट्रिय सतर्कता केन्द्र (NVC) को दैनिक कार्य, उजुरी स्थिति र कार्य प्रगति ट्र्याकिङ प्रणाली।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

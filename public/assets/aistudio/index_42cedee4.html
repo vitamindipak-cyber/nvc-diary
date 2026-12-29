@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NVC Diary</title>
+<link rel="icon" type="image/jpeg" href="src/logo.jpeg">
+<meta name="claude:search" content="NVC Diary is a mobile-style work diary screen in Nepali. It has three tabs for dashboard, daily work and complaint status, and a grid of daily work categories with colored icons on a light background. The complaint investigation category opens a second screen of its own task buttons.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script defer src="js/utils.js"></script>
+<script defer src="js/auth.js"></script>
+<script defer src="js/daily.js"></script>
+<script defer src="js/complaints.js"></script>
+<script defer src="js/dashboard.js"></script>
+</head>
+<body>
+<main class="app">
+  <nav class="tabs" role="tablist" aria-label="मुख्य मेनु">
+    <button class="tab" role="tab" aria-selected="false" aria-controls="dashboard">ड्यासबोर्ड</button>
+    <button class="tab" role="tab" aria-selected="true" aria-controls="daily">दैनिक कार्य</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="complaints">उजुरी स्थिति</button>
+  </nav>
+
+  <section id="dashboard" role="tabpanel" hidden>
+    <div class="periods" id="dPeriods"><button type="button" data-days="0">आज</button><button type="button" data-days="7">साप्ताहिक</button><button type="button" data-days="30">मासिक</button><button type="button" data-days="365">वार्षिक</button></div>
+    <div class="kpis"><div style="background:#6a4fc414"><svg class="si" viewBox="0 0 24 24" aria-hidden="true" style="color:#6a4fc4;background:#6a4fc41f"><path d="M7 4h7l4 4v12H7zM10 12h5M10 16h5"/></svg><b id="kCount"></b><span>सम्पादित कार्य</span></div><div style="background:#14809a14"><svg class="si" viewBox="0 0 24 24" aria-hidden="true" style="color:#14809a;background:#14809a1f"><circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2"/></svg><b id="kTime"></b><span>लागेको समय</span></div><div style="background:#2f62d614"><svg class="si" viewBox="0 0 24 24" aria-hidden="true" style="color:#2f62d6;background:#2f62d61f"><path d="M7 4h7l4 4v12H7zM10 12h5M10 16h5"/></svg><b id="kAdded"></b><span>थप उजुरी</span></div><div style="background:#0d8a5b14"><svg class="si" viewBox="0 0 24 24" aria-hidden="true" style="color:#0d8a5b;background:#0d8a5b1f"><circle cx="12" cy="12" r="7"/><path d="M9 12l2 2 4-4"/></svg><b id="kDone"></b><span>फर्छ्यौट उजुरी</span></div></div>
+    <div class="panel"><h3>उजुरी स्थिति (सुरुदेखि)</h3><div class="donutRow"><div id="donut"><b id="rate"></b></div><p id="legend"></p></div></div>
+    <div class="panel"><h3 id="trendTitle">पछिल्लो ७ दिनको कार्य समय</h3><div id="trend"></div></div>
+    <div class="panel"><h3>कार्य अनुसार रिपोर्ट</h3><div id="report2"></div></div>
+  </section>
+
+  <section id="daily" role="tabpanel" class="grid">
+    <button class="card" id="openMonitor">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#2f62d6"><path d="M3 21V4h11v5M2 21h10M6 8h1M10 8h1M6 12h1M6 16h1"/><circle cx="15.5" cy="15" r="4.5"/><path d="M19 18.5l3 3"/></svg>
+      <span>कार्यालय अनुगमन</span>
+    </button>
+    <button class="card" id="openInquiry">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#0fa36b"><path d="M10 21H4V3h10l4 4v3M14 3v4h4M7 9h4M7 13h3"/><circle cx="15" cy="15" r="4"/><path d="M18 18l4 4"/></svg>
+      <span>उजुरी छानबिन</span>
+    </button>
+    <button class="card" id="openReport">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#6a4fc4"><path d="M12 21H4V3h10l4 4v3M14 3v4h4M7 9h5M7 13h5M7 17h3M13 21l1-4 6-6 3 3-6 6z"/></svg>
+      <span>प्रतिवेदन लेखन</span>
+    </button>
+    <button class="card" id="openMeeting">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#b8327f"><circle cx="12" cy="5" r="3"/><circle cx="4" cy="9" r="2"/><circle cx="20" cy="9" r="2"/><path d="M7 15v-1a5 5 0 0 1 10 0v1M2 16h20M5 16v5M19 16v5"/></svg>
+      <span>बैठक तयारी</span>
+    </button>
+    <button class="card" id="openLetter">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#ee8100"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>
+      <span>पत्राचार</span>
+    </button>
+    <button class="card" id="openTech">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#14809a"><path d="M2 18h20v3H2zM4 18v-3a8 8 0 0 1 5-7.400M20 18v-3a8 8 0 0 0-5-7.400M9 12V5h6v7"/></svg>
+      <span>प्राविधिक परीक्षण</span>
+    </button>
+    <button class="card" id="openAsset">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#ee8100"><path d="M2 11l9-8 9 8M4 10v11h7M8 21v-7h5"/><ellipse cx="18" cy="15" rx="4" ry="2"/><path d="M14 15v6c0 1 2 2 4 2s4-1 4-2v-6M14 18c0 1 2 2 4 2s4-1 4-2"/></svg>
+      <span>सम्पत्ति विवरण सम्बन्धी</span>
+    </button>
+    <button class="card" id="openOther">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#b8327f"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.500 14v7M14 17.500h7"/></svg>
+      <span>अन्य कार्य</span>
+    </button>
+  </section>
+
+  <section id="inquiry" aria-labelledby="inquiryTitle" hidden>
+    <header class="subhead">
+      <button id="back" aria-label="पछाडि जानुहोस्"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 id="inquiryTitle">उजुरी छानबिन</h1>
+    </header>
+    <div class="grid">
+    <button class="card">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#2f62d6"><path d="M14 3H5v18h14v-9M9 17v-3l9-9 3 3-9 9z"/></svg>
+      <span>उजुरी दर्ता र इन्ट्री</span>
+    </button>
+    <button class="card">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#6a4fc4"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9zM8 11h8M8 15h8M8 18h5"/></svg>
+      <span>बैठकको माइन्युट तयारी</span>
+    </button>
+    <button class="card">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#0fa36b"><circle cx="12" cy="7" r="3"/><circle cx="4.5" cy="10" r="2"/><circle cx="19.5" cy="10" r="2"/><path d="M7 20v-2a5 5 0 0 1 10 0v2M1 19v-1q0-3 4-3M23 19v-1q0-3-4-3"/></svg>
+      <span>उजुरी समिति बैठक</span>
+    </button>
+    <button class="card">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#ee8100"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>
+      <span>पत्राचार र जवाफ माग</span>
+    </button>
+    <button class="card">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#b8327f"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 8h8M8 12h5"/></svg>
+      <span>टीप्पणी पेश</span>
+    </button>
+    <button class="card">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#14809a"><path d="M14 2H5v20h14V7zM14 2v5h5M8 15l3 3 5-6"/></svg>
+      <span>निर्णय कार्यान्वयन पत्र</span>
+    </button>
+    <button class="card">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#2f62d6"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.1"/></svg>
+      <span>कार्यान्वयन जानकारी माग</span>
+    </button>
+    <button class="card">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="color:#666"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+      <span>अन्य</span>
+    </button>
+    </div>
+  </section>
+
+  <section id="complaints" role="tabpanel" hidden>
+    <div class="periods"><button type="button" data-days="0" data-word="आज" aria-pressed="true">दैनिक</button><button type="button" data-days="7" data-word="यो हप्ता" aria-pressed="false">साप्ताहिक</button><button type="button" data-days="30" data-word="यो महिना" aria-pressed="false">मासिक</button><button type="button" data-days="365" data-word="यो वर्ष" aria-pressed="false">वार्षिक</button></div>
+    <p id="bsDate" class="bsdate"></p>
+    <div class="stats">
+      <div style="background:#2f62d614"><svg class="si" viewBox="0 0 24 24" aria-hidden="true" style="color:#2f62d6;background:#2f62d61f"><path d="M7 4h7l4 4v12H7zM10 12h5M10 16h5"/></svg><span>कुल उजुरी</span><b id="total"></b></div>
+      <div style="background:#d9720014"><svg class="si" viewBox="0 0 24 24" aria-hidden="true" style="color:#d97200;background:#d972001f"><circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2"/></svg><span>चालु उजुरी</span><b id="active"></b></div>
+      <div style="background:#0d8a5b14"><svg class="si" viewBox="0 0 24 24" aria-hidden="true" style="color:#0d8a5b;background:#0d8a5b1f"><circle cx="12" cy="12" r="7"/><path d="M9 12l2 2 4-4"/></svg><span>फर्छ्यौट भएका</span><b id="done"></b></div>
+    </div>
+      <div class="step"><label for="added" id="addedLabel"></label>
+        <div><input id="added" type="number" min="0" step="1" inputmode="numeric" placeholder="०">
+        <button type="button" data-for="added" data-by="1" aria-label="बढाउनुहोस्">▲</button>
+        <button type="button" data-for="added" data-by="-1" aria-label="घटाउनुहोस्">▼</button>
+        <button type="button" class="add" data-add="added">थप्नुहोस्</button></div><small id="addedSum"></small></div>
+      <div class="step"><label for="resolved" id="resolvedLabel"></label>
+        <div><input id="resolved" type="number" min="0" step="1" inputmode="numeric" placeholder="०">
+        <button type="button" data-for="resolved" data-by="1" aria-label="बढाउनुहोस्">▲</button>
+        <button type="button" data-for="resolved" data-by="-1" aria-label="घटाउनुहोस्">▼</button>
+        <button type="button" class="add" data-add="resolved">थप्नुहोस्</button></div><small id="resolvedSum"></small></div>
+    <p id="statusMsg" role="status"></p>
+    <div class="remain"><span>बाँकी उजुरी</span><b id="remain" aria-live="polite"></b></div>
+    <button type="button" id="undo">पछिल्लो इन्ट्री हटाउनुहोस्</button>
+  </section>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle">
+  <h2 id="detailTitle"></h2>
+  <p class="total" id="detailTotal"></p>
+  <div id="detailList"></div>
+  <form method="dialog" class="actions"><button class="primary">बन्द गर्नुहोस्</button></form>
+</dialog>
+<dialog id="monitor" aria-labelledby="monitorTitle">
+  <form id="monitorForm">
+    <h2 id="monitorTitle">कार्यालय अनुगमन</h2>
+    <fieldset style="margin-top:0">
+      <legend>अनुगमन गरेको कार्यालय</legend>
+      <div id="offices"></div>
+      <p id="micStatus" role="status"></p>
+      <button type="button" id="addOffice" aria-label="कार्यालय थप्नुहोस्">+</button>
+    </fieldset>
+    <fieldset>
+      <legend>लागेको समय</legend>
+      <div class="pair">
+        <label>घण्टा<input name="hours" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label>मिनेट<input name="minutes" type="number" min="0" max="59" step="1" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button type="button" id="monitorCancel">रद्द गर्नुहोस्</button>
+      <button type="submit" class="primary">सेभ गर्नुहोस्</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="report" aria-labelledby="reportTitle">
+  <form id="reportForm">
+    <h2 id="reportTitle">प्रतिवेदन लेखन</h2>
+    <fieldset style="margin-top:0">
+      <legend>प्रतिवेदनको विषय</legend>
+      <div id="topics"></div>
+      <p id="reportMicStatus" role="status"></p>
+      <button type="button" id="addTopic" aria-label="प्रतिवेदन थप्नुहोस्">+</button>
+    </fieldset>
+    <fieldset>
+      <legend>लागेको समय</legend>
+      <div class="pair">
+        <label>घण्टा<input name="hours" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label>मिनेट<input name="minutes" type="number" min="0" max="59" step="1" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button type="button" id="reportCancel">रद्द गर्नुहोस्</button>
+      <button type="submit" class="primary">सेभ गर्नुहोस्</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="other" aria-labelledby="otherTitle">
+  <form id="otherForm">
+    <h2 id="otherTitle">अन्य कार्य</h2>
+    <fieldset style="margin-top:0">
+      <legend>कामको विवरण</legend>
+      <div id="works"></div>
+      <p id="otherMicStatus" role="status"></p>
+      <button type="button" id="addWork" aria-label="कार्य थप्नुहोस्">+</button>
+    </fieldset>
+    <fieldset>
+      <legend>लागेको समय</legend>
+      <div class="pair">
+        <label>घण्टा<input name="hours" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label>मिनेट<input name="minutes" type="number" min="0" max="59" step="1" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button type="button" id="otherCancel">रद्द गर्नुहोस्</button>
+      <button type="submit" class="primary">सेभ गर्नुहोस्</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="tech" aria-labelledby="techTitle">
+  <form id="techForm">
+    <h2 id="techTitle">प्राविधिक परीक्षण</h2>
+    <fieldset style="margin-top:0">
+      <legend>कामको विवरण</legend>
+      <div id="techList"></div>
+      <p id="techMicStatus" role="status"></p>
+      <button type="button" id="addTech" aria-label="कार्य थप्नुहोस्">+</button>
+    </fieldset>
+    <fieldset>
+      <legend>लागेको समय</legend>
+      <div class="pair">
+        <label>घण्टा<input name="hours" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label>मिनेट<input name="minutes" type="number" min="0" max="59" step="1" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button type="button" id="techCancel">रद्द गर्नुहोस्</button>
+      <button type="submit" class="primary">सेभ गर्नुहोस्</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="asset" aria-labelledby="assetTitle">
+  <form id="assetForm">
+    <h2 id="assetTitle">सम्पत्ति विवरण सम्बन्धी</h2>
+    <fieldset style="margin-top:0">
+      <legend>कामको विवरण</legend>
+      <div id="assetList"></div>
+      <p id="assetMicStatus" role="status"></p>
+      <button type="button" id="addAsset" aria-label="कार्य थप्नुहोस्">+</button>
+    </fieldset>
+    <fieldset>
+      <legend>लागेको समय</legend>
+      <div class="pair">
+        <label>घण्टा<input name="hours" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label>मिनेट<input name="minutes" type="number" min="0" max="59" step="1" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button type="button" id="assetCancel">रद्द गर्नुहोस्</button>
+      <button type="submit" class="primary">सेभ गर्नुहोस्</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="meeting" aria-labelledby="meetingTitle">
+  <form id="meetingForm">
+    <h2 id="meetingTitle">बैठक तयारी</h2>
+    <fieldset style="margin-top:0">
+      <legend>बैठकको विषय</legend>
+      <div id="meetings"></div>
+      <p id="meetingMicStatus" role="status"></p>
+      <button type="button" id="addMeeting" aria-label="बैठकको विषय थप्नुहोस्">+</button>
+    </fieldset>
+    <fieldset>
+      <legend>लागेको समय</legend>
+      <div class="pair">
+        <label>घण्टा<input name="hours" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label>मिनेट<input name="minutes" type="number" min="0" max="59" step="1" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button type="button" id="meetingCancel">रद्द गर्नुहोस्</button>
+      <button type="submit" class="primary">सेभ गर्नुहोस्</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="entry" aria-labelledby="entryTitle">
+  <form id="entryForm">
+    <h2 id="entryTitle"></h2>
+    <label><span id="countLabel">सम्पादित कार्य संख्या</span>
+      <input name="count" type="number" min="1" step="1" inputmode="numeric" required>
+    </label>
+    <fieldset>
+      <legend>लागेको समय</legend>
+      <div class="pair">
+        <label>घण्टा<input name="hours" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label>मिनेट<input name="minutes" type="number" min="0" max="59" step="1" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button type="button" id="cancel">रद्द गर्नुहोस्</button>
+      <button type="submit" class="primary">सेभ गर्नुहोस्</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

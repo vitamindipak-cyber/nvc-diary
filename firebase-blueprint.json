@@ -1,0 +1,304 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated user profile storing email and last active diary selection.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified user email address",
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name from Google account",
+          "maxLength": 120
+        },
+        "lastRole": {
+          "type": "string",
+          "description": "Last selected organizational role",
+          "enum": ["o", "b", "d", "c"]
+        },
+        "lastDivision": {
+          "type": "number",
+          "description": "Last selected division index (-1 for center)"
+        },
+        "lastBranch": {
+          "type": "number",
+          "description": "Last selected branch index (-1 for center/division)"
+        },
+        "lastActorId": {
+          "type": "string",
+          "description": "Last active actor document ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lastActorName": {
+          "type": "string",
+          "description": "Last active actor Nepali display name",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp"
+        }
+      },
+      "required": ["uid", "email", "displayName", "lastRole", "lastDivision", "lastBranch", "lastActorId", "lastActorName", "createdAt", "updatedAt"]
+    },
+    "Actor": {
+      "title": "Actor",
+      "description": "Organizational member identity (no PII) representing an officer, branch chief, division chief, or center chief.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Deterministic ASCII document ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of record owner",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role code: o=Officer, b=Branch Chief, d=Division Chief, c=Center Chief",
+          "enum": ["o", "b", "d", "c"]
+        },
+        "name": {
+          "type": "string",
+          "description": "Nepali display name (for officers includes typed name and branch)",
+          "maxLength": 160
+        },
+        "officerName": {
+          "type": "string",
+          "description": "Raw typed name for officers, empty for chiefs",
+          "maxLength": 80
+        },
+        "divisionIndex": {
+          "type": "number",
+          "description": "Division index (-1 for center, 0-2 for divisions)"
+        },
+        "branchIndex": {
+          "type": "number",
+          "description": "Branch index (-1 for center/division, 0-6 for branches)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["id", "ownerId", "role", "name", "officerName", "divisionIndex", "branchIndex", "createdAt", "updatedAt"]
+    },
+    "WorkEntry": {
+      "title": "WorkEntry",
+      "description": "Daily work entry logged by an officer or chief for a specific date and task category.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Deterministic ASCII document ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of record owner",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorId": {
+          "type": "string",
+          "description": "Parent Actor document ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "description": "Nepali display name of actor",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "description": "Actor role code",
+          "enum": ["o", "b", "d", "c"]
+        },
+        "divisionIndex": {
+          "type": "number",
+          "description": "Division index (-1 to 2)"
+        },
+        "branchIndex": {
+          "type": "number",
+          "description": "Branch index (-1 to 6)"
+        },
+        "day": {
+          "type": "string",
+          "description": "ISO date in Asia/Kathmandu timezone (YYYY-MM-DD)",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "task": {
+          "type": "string",
+          "description": "Nepali task name",
+          "maxLength": 100
+        },
+        "count": {
+          "type": "number",
+          "description": "Completed work count"
+        },
+        "minutes": {
+          "type": "number",
+          "description": "Total duration in minutes"
+        },
+        "hoursInput": {
+          "type": "number",
+          "description": "Hours component entered by user"
+        },
+        "minutesInput": {
+          "type": "number",
+          "description": "Minutes component entered by user (0-59)"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of work item descriptions (offices, topics, works)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["id", "ownerId", "actorId", "actorName", "role", "divisionIndex", "branchIndex", "day", "task", "count", "minutes", "hoursInput", "minutesInput", "items", "createdAt", "updatedAt"]
+    },
+    "ComplaintLog": {
+      "title": "ComplaintLog",
+      "description": "Append-only complaint status ledger entry (added or resolved complaints).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ASCII document ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of record owner",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorId": {
+          "type": "string",
+          "description": "Parent Actor document ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "description": "Nepali display name of actor",
+          "maxLength": 160
+        },
+        "divisionIndex": {
+          "type": "number",
+          "description": "Division index (-1 to 2)"
+        },
+        "branchIndex": {
+          "type": "number",
+          "description": "Branch index (-1 to 6)"
+        },
+        "type": {
+          "type": "string",
+          "description": "Complaint log entry type",
+          "enum": ["added", "resolved"]
+        },
+        "count": {
+          "type": "number",
+          "description": "Number of complaints added or resolved"
+        },
+        "day": {
+          "type": "string",
+          "description": "ISO date in Asia/Kathmandu timezone (YYYY-MM-DD)",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "dayMs": {
+          "type": "number",
+          "description": "UTC midnight timestamp in milliseconds for Kathmandu date"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["id", "ownerId", "actorId", "actorName", "divisionIndex", "branchIndex", "type", "count", "day", "dayMs", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed administrator grant document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of admin",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["uid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles storing PII (email) and last session preference."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Read-only admin membership records managed server-side."
+    },
+    "/actors/{actorId}": {
+      "schema": { "$ref": "#/entities/Actor" },
+      "description": "Organizational actor directory (officers by typed name and chiefs)."
+    },
+    "/workEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/WorkEntry" },
+      "description": "Daily work entries grouped by actor, date, and task."
+    },
+    "/complaintLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ComplaintLog" },
+      "description": "Append-only complaint added/resolved log entries."
+    }
+  }
+}

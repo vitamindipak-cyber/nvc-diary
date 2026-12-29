@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --nvc-bg: #f1f4f8;
+  --nvc-track: #dce2eb;
+  --nvc-card: #dde3ec;
+  --nvc-card-hover: #d1d9e5;
+  --nvc-card-border: #c2cbd9;
+  --nvc-ink: #0f172a;
+  --nvc-muted: #475569;
+  --nvc-primary: #2554c7;
+  --nvc-primary-hover: #1d44a6;
+}
+
+@layer base {
+  html {
+    font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', system-ui, sans-serif;
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100vh;
+    color: var(--nvc-ink);
+    background:
+      linear-gradient(rgba(244, 246, 250, 0.86), rgba(241, 244, 248, 0.92)),
+      url('/assets/aistudio/homepage_776638b4.jpg') center / cover no-repeat fixed;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--nvc-primary);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.nvc-card-surface {
+  background-color: var(--nvc-card);
+  border: 1px solid var(--nvc-card-border);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.nvc-card-interactive {
+  background-color: var(--nvc-card);
+  border: 1px solid var(--nvc-card-border);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nvc-card-interactive:hover {
+  background-color: var(--nvc-card-hover);
+  border-color: #adb9cb;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09);
+}
+
+.nvc-card-interactive:active {
+  transform: translateY(0);
+  background-color: #c8d2e0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nvc-card-interactive {
+    transition: none;
+  }
+}
+
+.no-spin::-webkit-inner-spin-button,
+.no-spin::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-spin {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
